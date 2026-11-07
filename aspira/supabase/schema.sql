@@ -38,11 +38,12 @@ create table aspira.applications (
   gaps             text,
   interview_chance integer,
   cover_letter     text,
+  application_channel text, -- 004: wie beworben (Werte prüft das Frontend)
   constraint applications_pkey primary key (id),
   constraint applications_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade, -- 003
-  constraint applications_status_check check (status = any (array[
+  constraint applications_status_check check (status = any (array[ -- 006
     'interessant', 'Telefonat nach Recruiter-Anfrage', 'in vorbereitung', 'beworben',
-    'interview', 'warte auf Rückmeldung', 'zusage', 'absage', 'zurückgezogen'
+    '1. interview', '2. interview', 'warte auf Rückmeldung', 'zusage', 'absage', 'zurückgezogen'
   ]))
 );
 
@@ -82,7 +83,27 @@ create table aspira.agentur_aufgaben (
   constraint agentur_aufgaben_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade
 );
 
--- Indexe: nur die der Primärschlüssel (automatisch angelegt).
+-- Verlauf je Stelle: E-Mails, Telefonate, Gespräche, Notizen (004)
+create table aspira.application_verlauf (
+  id             uuid        not null default gen_random_uuid(),
+  application_id uuid        not null,
+  user_id        uuid        not null,
+  datum          date        not null default current_date,
+  art            text        not null,
+  betreff        text,
+  text           text        not null,
+  created_at     timestamptz not null default now(),
+  constraint application_verlauf_pkey primary key (id),
+  constraint application_verlauf_application_id_fkey
+    foreign key (application_id) references aspira.applications (id) on delete cascade,
+  constraint application_verlauf_user_id_fkey
+    foreign key (user_id) references auth.users (id) on delete cascade,
+  constraint application_verlauf_art_check
+    check (art in ('email_erhalten', 'email_gesendet', 'telefonat', 'gespraech', 'notiz'))
+);
+
+-- Indexe: die der Primärschlüssel (automatisch angelegt) und:
+create index application_verlauf_application_id_idx on aspira.application_verlauf (application_id); -- 004
 
 -- ---------------------------------------------------------------------------
 -- Funktionen (003)
@@ -116,6 +137,22 @@ create trigger cv_updated_at before update on aspira.cv
 create trigger agentur_aufgaben_updated_at before update on aspira.agentur_aufgaben
   for each row execute function aspira.setze_updated_at();
 
+-- Neuer/geänderter Verlaufs-Eintrag setzt updated_at der Stelle (005).
+-- Bewusst nicht bei delete (Kaskade beim Löschen der Stelle).
+create function aspira.verlauf_aktualisiert_stelle()
+returns trigger language plpgsql set search_path = ''
+as $$
+begin
+  update aspira.applications set updated_at = now() where id = new.application_id;
+  return null;
+end;
+$$;
+revoke all on function aspira.verlauf_aktualisiert_stelle() from public;
+
+create trigger application_verlauf_aktualisiert_stelle
+  after insert or update on aspira.application_verlauf
+  for each row execute function aspira.verlauf_aktualisiert_stelle();
+
 -- ---------------------------------------------------------------------------
 -- Row Level Security (003)
 -- ---------------------------------------------------------------------------
@@ -124,6 +161,7 @@ alter table aspira.applications     enable row level security;
 alter table aspira.cv               enable row level security;
 alter table aspira.agentur_termine  enable row level security;
 alter table aspira.agentur_aufgaben enable row level security;
+alter table aspira.application_verlauf enable row level security; -- 004
 
 create policy "Nur eigenes Konto" on aspira.applications
   for all to authenticated
@@ -141,13 +179,18 @@ create policy "Nur eigenes Konto" on aspira.agentur_aufgaben
   for all to authenticated
   using (aspira.ist_erlaubt(user_id)) with check (aspira.ist_erlaubt(user_id));
 
+create policy "Nur eigenes Konto" on aspira.application_verlauf -- 004
+  for all to authenticated
+  using (aspira.ist_erlaubt(user_id)) with check (aspira.ist_erlaubt(user_id));
+
 -- ---------------------------------------------------------------------------
 -- Rechte (003)
 -- ---------------------------------------------------------------------------
 
 -- Nur lesen/schreiben/löschen – kein truncate (würde RLS umgehen).
 grant select, insert, update, delete
-  on aspira.applications, aspira.cv, aspira.agentur_termine, aspira.agentur_aufgaben
+  on aspira.applications, aspira.cv, aspira.agentur_termine, aspira.agentur_aufgaben,
+     aspira.application_verlauf -- 004
   to authenticated;
 
 -- anon (nicht angemeldet) hat auf den Tabellen KEINE Rechte.

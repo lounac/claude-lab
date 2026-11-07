@@ -2,7 +2,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useApplicationsStore } from '../stores/applications'
-import { APPLICATION_STATUSES, listenPfad } from '../types/application'
+import { APPLICATION_STATUSES, BEWERBUNGSWEGE, listenPfad } from '../types/application'
 import type { ApplicationInput, ApplicationStatus } from '../types/application'
 
 const route = useRoute()
@@ -15,6 +15,7 @@ const istBearbeiten = computed(() => !!id.value)
 
 // Auswahlliste für das Status-Dropdown (als normales Array).
 const statusOptionen = [...APPLICATION_STATUSES]
+const bewerbungswegOptionen = [...BEWERBUNGSWEGE]
 
 // Die Eingabefelder. Start-Status: "beworben".
 const form = reactive<ApplicationInput>({
@@ -22,6 +23,7 @@ const form = reactive<ApplicationInput>({
   position: '',
   status: 'beworben',
   source: '',
+  application_channel: null,
   contact_person: '',
   application_date: null,
   job_url: '',
@@ -61,6 +63,7 @@ onMounted(async () => {
       form.status = vorhandene.status
       herkunftsStatus.value = vorhandene.status
       form.source = vorhandene.source ?? ''
+      form.application_channel = vorhandene.application_channel
       form.contact_person = vorhandene.contact_person ?? ''
       form.application_date = vorhandene.application_date
       form.job_url = vorhandene.job_url ?? ''
@@ -82,6 +85,7 @@ function bereinigt(): ApplicationInput {
     position: form.position,
     status: form.status,
     source: leerZuNull(form.source),
+    application_channel: form.application_channel ?? null, // "Leeren" im Dropdown liefert sonst undefined
     contact_person: leerZuNull(form.contact_person),
     application_date: leerZuNull(form.application_date),
     job_url: leerZuNull(form.job_url),
@@ -196,6 +200,12 @@ function abbrechen() {
       </div>
 
       <v-text-field v-model="form.source" label="Quelle (wo gefunden)" />
+      <v-select
+        v-model="form.application_channel"
+        :items="bewerbungswegOptionen"
+        label="Beworben über"
+        clearable
+      />
       <v-text-field v-model="form.contact_person" label="Ansprechpartner" />
       <v-text-field v-model="form.job_url" label="Link zur Stelle" type="url" />
       <v-textarea
@@ -214,7 +224,14 @@ function abbrechen() {
         rows="4"
         class="mb-2"
       />
-      <v-textarea v-model="form.notes" label="Notizen" rows="3" />
+      <v-textarea
+        v-model="form.notes"
+        label="Allgemeine Notizen"
+        hint="Feste Infos wie Gehalt, Team, Eindrücke. E-Mails und Telefonate gehören in den Verlauf (Detailseite)."
+        persistent-hint
+        rows="3"
+        class="mb-2"
+      />
 
       <v-alert v-if="fehler" type="error" density="compact" class="mb-3">
         {{ fehler }}

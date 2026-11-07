@@ -4,15 +4,16 @@
 // Zwei mögliche Startpunkte: "interessant" (ich werde aktiv) oder
 // "Telefonat nach Recruiter-Anfrage" (Firma/Recruiter meldet sich zuerst).
 //   interessant / Telefonat nach Recruiter-Anfrage → in vorbereitung → beworben
-//     → interview → warte auf Rückmeldung → zusage/absage/zurückgezogen
+//     → 1. interview → 2. interview → warte auf Rückmeldung → zusage/absage/zurückgezogen
 // "as const" friert die Liste ein, damit TypeScript die einzelnen Werte als Typ kennt.
 export const APPLICATION_STATUSES = [
   'interessant', // Wunschfirma, noch nicht beworben
   'Telefonat nach Recruiter-Anfrage', // Recruiter meldet sich unaufgefordert (z.B. LinkedIn), Call vereinbart
   'in vorbereitung', // Bewerbung angefangen, noch nicht abgeschickt
   'beworben',
-  'interview',
-  'warte auf Rückmeldung', // nach dem Interview, Ergebnis noch offen
+  '1. interview',
+  '2. interview',
+  'warte auf Rückmeldung', // nach einem Interview, Ergebnis noch offen
   'zusage',
   'absage',
   'zurückgezogen', // selbst zurückgezogen (z.B. anderer Job gefunden, kein Interesse mehr)
@@ -20,6 +21,20 @@ export const APPLICATION_STATUSES = [
 
 // Daraus leitet TypeScript automatisch den erlaubten Typ ab.
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
+
+// Wie wurde die Bewerbung abgeschickt? Feste Liste, damit die Werte einheitlich bleiben.
+// (Getrennt von "source" = WO die Stelle gefunden wurde.)
+export const BEWERBUNGSWEGE = [
+  'E-Mail',
+  'Online-Formular / Bewerberportal',
+  'LinkedIn Easy Apply / Jobbörse',
+  'über Recruiter',
+  'persönlich / Messe',
+  'Post',
+  'Sonstiges',
+] as const
+
+export type Bewerbungsweg = (typeof BEWERBUNGSWEGE)[number]
 
 // Einträge mit diesem Status stehen auf der Merkliste statt in "Meine Stellen".
 export const MERKLISTEN_STATUS: ApplicationStatus = 'interessant'
@@ -37,6 +52,7 @@ export interface Application {
   position: string // Stellenbezeichnung
   status: ApplicationStatus // aktueller Stand (siehe oben)
   source: string | null // wo gefunden: LinkedIn, StepStone, Website … (optional)
+  application_channel: Bewerbungsweg | null // wie beworben: E-Mail, Online-Formular … (optional)
   contact_person: string | null // Ansprechpartner:in / Kontakt (optional)
   application_date: string | null // Bewerbungsdatum als Text 'JJJJ-MM-TT' (optional)
   job_url: string | null // Link zur Stellenanzeige (optional)
@@ -60,6 +76,7 @@ export type ApplicationInput = Pick<
   | 'position'
   | 'status'
   | 'source'
+  | 'application_channel'
   | 'contact_person'
   | 'application_date'
   | 'job_url'

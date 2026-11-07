@@ -8,6 +8,7 @@ import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { cacheLeeren } from '../lib/applicationsCache'
 import { cvCacheLeeren } from '../composables/useCv'
+import { verlaufCacheLeeren } from '../lib/verlaufCache'
 
 export const useAuthStore = defineStore('auth', () => {
   // Die aktuell eingeloggte Person – oder null, wenn niemand eingeloggt ist.
@@ -42,6 +43,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     cacheLeeren() // lokale Bewerbungs-Kopie entfernen
     cvCacheLeeren() // lokale CV-Kopie entfernen
+    verlaufCacheLeeren() // lokale Verlaufs-Kopie entfernen
   }
 
   return { user, loading, init, signIn, signOut }
