@@ -36,6 +36,13 @@ onMounted(async () => {
   laden.value = false
 })
 
+// Neuer/geänderter Verlaufs-Eintrag setzt in der Datenbank „Zuletzt geändert" (Trigger, 005)
+// → Stelle neu laden, damit die Anzeige stimmt.
+async function verlaufGeaendert() {
+  const neu = await store.getById(id)
+  if (neu) bewerbung.value = neu
+}
+
 function bearbeiten() {
   router.push({ name: 'edit', params: { id } })
 }
@@ -133,11 +140,11 @@ async function loeschenBestaetigt() {
         </v-list>
 
         <div v-if="bewerbung.notes" class="mt-4">
-          <div class="text-subtitle-2 mb-1">Notizen</div>
+          <div class="text-subtitle-2 mb-1">Allgemeine Notizen</div>
           <p style="white-space: pre-wrap">{{ bewerbung.notes }}</p>
         </div>
 
-        <VerlaufSection :application-id="bewerbung.id" />
+        <VerlaufSection :application-id="bewerbung.id" @geaendert="verlaufGeaendert" />
 
         <!-- Stellenbeschreibung + Anschreiben: direkt unter den Notizen, nur der Titel, ausklappbar -->
         <v-expansion-panels

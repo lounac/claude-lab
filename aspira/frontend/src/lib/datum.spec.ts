@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tageHer, datumMitAbstand } from './datum'
+import { tageHer, datumMitAbstand, datumIso } from './datum'
 
 const heute = new Date(2026, 9, 8, 15, 30) // 8. Oktober 2026, nachmittags
 
@@ -33,5 +33,16 @@ describe('datumMitAbstand', () => {
 
   it('gibt bei leerem Wert einen leeren Text zurück', () => {
     expect(datumMitAbstand(null, heute)).toBe('')
+  })
+})
+
+describe('datumIso', () => {
+  it('liefert den lokalen Kalendertag als JJJJ-MM-TT', () => {
+    expect(datumIso(heute)).toBe('2026-10-08')
+    expect(datumIso(new Date(2026, 0, 5))).toBe('2026-01-05')
+  })
+
+  it('bleibt kurz nach Mitternacht beim lokalen Tag', () => {
+    expect(datumIso(new Date(2026, 9, 9, 0, 10))).toBe('2026-10-09')
   })
 })

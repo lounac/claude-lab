@@ -224,7 +224,14 @@ function abbrechen() {
         rows="4"
         class="mb-2"
       />
-      <v-textarea v-model="form.notes" label="Notizen" rows="3" />
+      <v-textarea
+        v-model="form.notes"
+        label="Allgemeine Notizen"
+        hint="Feste Infos wie Gehalt, Team, Eindrücke. E-Mails und Telefonate gehören in den Verlauf (Detailseite)."
+        persistent-hint
+        rows="3"
+        class="mb-2"
+      />
 
       <v-alert v-if="fehler" type="error" density="compact" class="mb-3">
         {{ fehler }}

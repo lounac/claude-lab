@@ -21,6 +21,13 @@ export function tageHer(wert: string, heute: Date = new Date()): number {
   return Math.round((bis.getTime() - von.getTime()) / 86_400_000)
 }
 
+// Lokaler Kalendertag als 'JJJJ-MM-TT' (für <input type="date"> und Datums-Spalten).
+// Bewusst nicht toISOString(): das wäre UTC und kurz nach Mitternacht noch „gestern".
+export function datumIso(d: Date = new Date()): string {
+  const zweistellig = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${zweistellig(d.getMonth() + 1)}-${zweistellig(d.getDate())}`
+}
+
 // Deutsches Datum ohne Uhrzeit, z. B. „24.09.2026". Leerer Wert → leerer String.
 export function datumKurz(wert: string | null): string {
   if (!wert) return ''

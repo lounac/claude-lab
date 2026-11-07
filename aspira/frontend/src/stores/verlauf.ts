@@ -1,5 +1,6 @@
 // Store für den Verlauf der Stellen (Tabelle application_verlauf).
 // Einträge werden je Stelle geladen und nach Stellen-id abgelegt.
+// Zusätzlich eine lokale Kopie, damit der Verlauf auch offline lesbar ist.
 
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
@@ -7,18 +8,23 @@ import { supabase } from '../lib/supabase'
 import { useAuthStore } from './auth'
 import { verlaufSortieren } from '../types/verlauf'
 import type { VerlaufEintrag, VerlaufInput } from '../types/verlauf'
+import { verlaufCacheLesen, verlaufCacheSchreiben } from '../lib/verlaufCache'
+import type { VerlaufProStelle } from '../lib/verlaufCache'
 import { freundlicherFehler, fehlerText } from '../lib/fehler'
 
 const OFFLINE_SPEICHERN = 'Keine Internetverbindung – Speichern ist gerade nicht möglich.'
 
 export const useVerlaufStore = defineStore('verlauf', () => {
+  // Start: lokale Kopie laden → offline sofort lesbar.
   // Stellen-id → Einträge (bereits sortiert, neueste zuerst)
-  const proStelle = ref<Record<string, VerlaufEintrag[]>>({})
+  const proStelle = ref<VerlaufProStelle>(verlaufCacheLesen())
   const loading = ref(false)
   const error = ref('')
 
+  // Einträge einer Stelle sortiert ablegen und die lokale Kopie aktualisieren.
   function ablegen(applicationId: string, liste: VerlaufEintrag[]) {
     proStelle.value[applicationId] = verlaufSortieren(liste)
+    verlaufCacheSchreiben(proStelle.value)
   }
 
   async function laden(applicationId: string) {
@@ -32,7 +38,14 @@ export const useVerlaufStore = defineStore('verlauf', () => {
       if (err) throw err
       ablegen(applicationId, data as VerlaufEintrag[])
     } catch (e) {
-      error.value = freundlicherFehler(fehlerText(e))
+      // Offline: die lokale Kopie (falls vorhanden) bleibt einfach stehen.
+      if (!navigator.onLine) {
+        if (!proStelle.value[applicationId]) {
+          error.value = 'Keine Internetverbindung – der Verlauf ist noch nicht gespeichert.'
+        }
+      } else {
+        error.value = freundlicherFehler(fehlerText(e))
+      }
     } finally {
       loading.value = false
     }
