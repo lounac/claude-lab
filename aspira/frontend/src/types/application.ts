@@ -22,6 +22,20 @@ export const APPLICATION_STATUSES = [
 // Daraus leitet TypeScript automatisch den erlaubten Typ ab.
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 
+// Wie wurde die Bewerbung abgeschickt? Feste Liste, damit die Werte einheitlich bleiben.
+// (Getrennt von "source" = WO die Stelle gefunden wurde.)
+export const BEWERBUNGSWEGE = [
+  'E-Mail',
+  'Online-Formular / Bewerberportal',
+  'LinkedIn Easy Apply / Jobbörse',
+  'über Recruiter',
+  'persönlich / Messe',
+  'Post',
+  'Sonstiges',
+] as const
+
+export type Bewerbungsweg = (typeof BEWERBUNGSWEGE)[number]
+
 // Einträge mit diesem Status stehen auf der Merkliste statt in "Meine Stellen".
 export const MERKLISTEN_STATUS: ApplicationStatus = 'interessant'
 
@@ -38,6 +52,7 @@ export interface Application {
   position: string // Stellenbezeichnung
   status: ApplicationStatus // aktueller Stand (siehe oben)
   source: string | null // wo gefunden: LinkedIn, StepStone, Website … (optional)
+  application_channel: Bewerbungsweg | null // wie beworben: E-Mail, Online-Formular … (optional)
   contact_person: string | null // Ansprechpartner:in / Kontakt (optional)
   application_date: string | null // Bewerbungsdatum als Text 'JJJJ-MM-TT' (optional)
   job_url: string | null // Link zur Stellenanzeige (optional)
@@ -61,6 +76,7 @@ export type ApplicationInput = Pick<
   | 'position'
   | 'status'
   | 'source'
+  | 'application_channel'
   | 'contact_person'
   | 'application_date'
   | 'job_url'

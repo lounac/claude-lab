@@ -38,6 +38,7 @@ create table aspira.applications (
   gaps             text,
   interview_chance integer,
   cover_letter     text,
+  application_channel text, -- 004: wie beworben (Werte prüft das Frontend)
   constraint applications_pkey primary key (id),
   constraint applications_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade, -- 003
   constraint applications_status_check check (status = any (array[ -- 006

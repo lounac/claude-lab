@@ -107,6 +107,12 @@ async function loeschenBestaetigt() {
             subtitle="Quelle"
           />
           <v-list-item
+            v-if="bewerbung.application_channel"
+            prepend-icon="mdi-send-outline"
+            :title="bewerbung.application_channel"
+            subtitle="Beworben über"
+          />
+          <v-list-item
             v-if="bewerbung.contact_person"
             prepend-icon="mdi-account"
             :title="bewerbung.contact_person"
