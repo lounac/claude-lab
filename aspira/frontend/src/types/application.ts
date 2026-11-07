@@ -4,15 +4,16 @@
 // Zwei mögliche Startpunkte: "interessant" (ich werde aktiv) oder
 // "Telefonat nach Recruiter-Anfrage" (Firma/Recruiter meldet sich zuerst).
 //   interessant / Telefonat nach Recruiter-Anfrage → in vorbereitung → beworben
-//     → interview → warte auf Rückmeldung → zusage/absage/zurückgezogen
+//     → 1. interview → 2. interview → warte auf Rückmeldung → zusage/absage/zurückgezogen
 // "as const" friert die Liste ein, damit TypeScript die einzelnen Werte als Typ kennt.
 export const APPLICATION_STATUSES = [
   'interessant', // Wunschfirma, noch nicht beworben
   'Telefonat nach Recruiter-Anfrage', // Recruiter meldet sich unaufgefordert (z.B. LinkedIn), Call vereinbart
   'in vorbereitung', // Bewerbung angefangen, noch nicht abgeschickt
   'beworben',
-  'interview',
-  'warte auf Rückmeldung', // nach dem Interview, Ergebnis noch offen
+  '1. interview',
+  '2. interview',
+  'warte auf Rückmeldung', // nach einem Interview, Ergebnis noch offen
   'zusage',
   'absage',
   'zurückgezogen', // selbst zurückgezogen (z.B. anderer Job gefunden, kein Interesse mehr)

@@ -32,9 +32,10 @@ const anzahlProStatus = computed(() => {
   return zaehler
 })
 
-// Ersten Buchstaben groß schreiben (für die Anzeige im Menü).
+// Ersten BUCHSTABEN groß schreiben (für die Anzeige im Menü).
+// Nicht einfach das erste Zeichen: "1. interview" soll "1. Interview" werden.
 function grossAnfang(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return text.replace(/\p{L}/u, (buchstabe) => buchstabe.toUpperCase())
 }
 
 // Die Einträge des Filter-Dropdowns: "Alle (n)" plus jeder Status mit Anzahl.

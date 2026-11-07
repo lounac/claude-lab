@@ -40,9 +40,9 @@ create table aspira.applications (
   cover_letter     text,
   constraint applications_pkey primary key (id),
   constraint applications_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade, -- 003
-  constraint applications_status_check check (status = any (array[
+  constraint applications_status_check check (status = any (array[ -- 006
     'interessant', 'Telefonat nach Recruiter-Anfrage', 'in vorbereitung', 'beworben',
-    'interview', 'warte auf Rückmeldung', 'zusage', 'absage', 'zurückgezogen'
+    '1. interview', '2. interview', 'warte auf Rückmeldung', 'zusage', 'absage', 'zurückgezogen'
   ]))
 );
 
