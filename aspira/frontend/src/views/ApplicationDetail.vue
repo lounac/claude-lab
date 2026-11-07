@@ -6,6 +6,7 @@ import { listenPfad } from '../types/application'
 import type { Application } from '../types/application'
 import StatusChip from '../components/applications/StatusChip.vue'
 import StaerkenAnalyse from '../components/applications/StaerkenAnalyse.vue'
+import VerlaufSection from '../components/applications/VerlaufSection.vue'
 import { analyseAktiv } from '../lib/analyse'
 import { datumMitAbstand } from '../lib/datum'
 
@@ -135,6 +136,8 @@ async function loeschenBestaetigt() {
           <div class="text-subtitle-2 mb-1">Notizen</div>
           <p style="white-space: pre-wrap">{{ bewerbung.notes }}</p>
         </div>
+
+        <VerlaufSection :application-id="bewerbung.id" />
 
         <!-- Stellenbeschreibung + Anschreiben: direkt unter den Notizen, nur der Titel, ausklappbar -->
         <v-expansion-panels
