@@ -6,7 +6,6 @@ import AuthView from '../views/AuthView.vue'
 import ApplicationList from '../views/ApplicationList.vue'
 import ApplicationForm from '../views/ApplicationForm.vue'
 import ApplicationDetail from '../views/ApplicationDetail.vue'
-import CvView from '../views/CvView.vue'
 import UeberAspiraView from '../views/UeberAspiraView.vue'
 import AgenturView from '../views/AgenturView.vue'
 import MerklisteView from '../views/MerklisteView.vue'
@@ -17,7 +16,6 @@ const router = createRouter({
   routes: [
     { path: '/auth', name: 'auth', component: AuthView },
     { path: '/', name: 'list', component: ApplicationList },
-    { path: '/cv', name: 'cv', component: CvView },
     { path: '/ueber', name: 'ueber', component: UeberAspiraView },
     { path: '/agentur', name: 'agentur', component: AgenturView },
     // Muss vor '/:id' stehen, sonst würde "merkliste" als id gelesen.

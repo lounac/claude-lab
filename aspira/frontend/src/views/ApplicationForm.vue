@@ -210,8 +210,8 @@ function abbrechen() {
       <v-text-field v-model="form.job_url" label="Link zur Stelle" type="url" />
       <v-textarea
         v-model="form.job_description"
-        label="Stellenbeschreibung (für die KI-Analyse)"
-        hint="Den Anzeigentext hier einfügen – dagegen vergleicht die Stärken-Analyse deinen CV."
+        label="Stellenbeschreibung"
+        hint="Den Anzeigentext hier einfügen – so hast du die Anforderungen griffbereit."
         persistent-hint
         rows="4"
         class="mb-2"

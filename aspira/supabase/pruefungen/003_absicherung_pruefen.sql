@@ -24,8 +24,8 @@ begin
 
   select count(*) into n from aspira.applications;
   if n <> 0 then raise exception 'FEHLER: fremdes Konto sieht % Stellen', n; end if;
-  select count(*) into n from aspira.cv;
-  if n <> 0 then raise exception 'FEHLER: fremdes Konto sieht den CV'; end if;
+  select count(*) into n from aspira.application_verlauf;
+  if n <> 0 then raise exception 'FEHLER: fremdes Konto sieht % Verlaufs-Einträge', n; end if;
   select count(*) into n from aspira.agentur_termine;
   if n <> 0 then raise exception 'FEHLER: fremdes Konto sieht % Termine', n; end if;
   select count(*) into n from aspira.agentur_aufgaben;
@@ -48,8 +48,6 @@ begin
 
   select count(*) into n from aspira.applications;
   if n = 0 then raise exception 'FEHLER: eigenes Konto sieht keine Stellen'; end if;
-  select count(*) into n from aspira.cv;
-  if n = 0 then raise exception 'FEHLER: eigenes Konto sieht keinen CV'; end if;
 
   -- c) Nicht angemeldet (anon): kein Zugriff auf die Tabellen
   execute 'set local role anon';

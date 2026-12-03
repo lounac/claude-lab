@@ -26,7 +26,7 @@ const TABELLEN = {
   applications: 'id',
   agentur_termine: 'id',
   agentur_aufgaben: 'schluessel',
-  cv: 'user_id',
+  application_verlauf: 'id',
 }
 const SEITENGROESSE = 1000 // Supabase liefert höchstens 1000 Zeilen pro Anfrage
 

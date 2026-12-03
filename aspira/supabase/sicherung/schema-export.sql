@@ -1,10 +1,10 @@
 -- Aspira: Schema-Export aus Supabase (nur STRUKTUR, keine Daten).
 -- Im Supabase-Dashboard unter "SQL Editor" ausführen.
 -- Liefert Spalten, Constraints, Indexe, RLS-Status, Policies, Trigger,
--- Funktionen und Rechte der vier Aspira-Tabellen als eine Ergebnistabelle.
+-- Funktionen und Rechte der Aspira-Tabellen als eine Ergebnistabelle.
 
 with tabellen as (
-  select unnest(array['applications', 'cv', 'agentur_termine', 'agentur_aufgaben']) as name
+  select unnest(array['applications', 'agentur_termine', 'agentur_aufgaben', 'application_verlauf']) as name
 )
 select * from (
   -- 1) Spalten

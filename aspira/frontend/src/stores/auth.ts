@@ -7,7 +7,6 @@ import { defineStore } from 'pinia'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { cacheLeeren } from '../lib/applicationsCache'
-import { cvCacheLeeren } from '../composables/useCv'
 import { verlaufCacheLeeren } from '../lib/verlaufCache'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -19,6 +18,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Beim App-Start aufrufen: bestehende Session laden und auf Änderungen lauschen.
   async function init() {
+    // Altlast: lokale CV-Kopie der früheren „Mein CV"-Seite vom Gerät entfernen.
+    try {
+      localStorage.removeItem('bt_cv')
+    } catch {
+      // localStorage nicht verfügbar (z. B. privater Modus) – nichts zu tun.
+    }
+
     const { data } = await supabase.auth.getSession()
     user.value = data.session?.user ?? null
     loading.value = false
@@ -42,7 +48,6 @@ export const useAuthStore = defineStore('auth', () => {
     if (error) throw error
     user.value = null
     cacheLeeren() // lokale Bewerbungs-Kopie entfernen
-    cvCacheLeeren() // lokale CV-Kopie entfernen
     verlaufCacheLeeren() // lokale Verlaufs-Kopie entfernen
   }
 
