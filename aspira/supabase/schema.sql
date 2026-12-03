@@ -33,9 +33,7 @@ create table aspira.applications (
   source           text,
   contact_person   text,
   job_description  text,
-  last_analysis    text,
-  analyzed_at      timestamptz,
-  gaps             text,
+  -- (007: last_analysis, analyzed_at, gaps der früheren KI-Analyse entfernt)
   interview_chance integer,
   cover_letter     text,
   application_channel text, -- 004: wie beworben (Werte prüft das Frontend)
@@ -45,16 +43,6 @@ create table aspira.applications (
     'interessant', 'Telefonat nach Recruiter-Anfrage', 'in vorbereitung', 'beworben',
     '1. interview', '2. interview', 'warte auf Rückmeldung', 'zusage', 'absage', 'zurückgezogen'
   ]))
-);
-
--- Lebenslauf-Text (genau einer pro Person)
-create table aspira.cv (
-  user_id    uuid        not null,
-  cv_name    text,
-  cv_text    text        not null,
-  updated_at timestamptz not null default now(), -- per Trigger aktualisiert (003)
-  constraint cv_pkey primary key (user_id),
-  constraint cv_user_id_fkey foreign key (user_id) references auth.users (id) on delete cascade
 );
 
 -- Termine bei der Agentur für Arbeit
@@ -132,8 +120,6 @@ revoke all on function aspira.setze_updated_at() from public;
 
 create trigger applications_updated_at before update on aspira.applications
   for each row execute function aspira.setze_updated_at();
-create trigger cv_updated_at before update on aspira.cv
-  for each row execute function aspira.setze_updated_at();
 create trigger agentur_aufgaben_updated_at before update on aspira.agentur_aufgaben
   for each row execute function aspira.setze_updated_at();
 
@@ -158,16 +144,11 @@ create trigger application_verlauf_aktualisiert_stelle
 -- ---------------------------------------------------------------------------
 
 alter table aspira.applications     enable row level security;
-alter table aspira.cv               enable row level security;
 alter table aspira.agentur_termine  enable row level security;
 alter table aspira.agentur_aufgaben enable row level security;
 alter table aspira.application_verlauf enable row level security; -- 004
 
 create policy "Nur eigenes Konto" on aspira.applications
-  for all to authenticated
-  using (aspira.ist_erlaubt(user_id)) with check (aspira.ist_erlaubt(user_id));
-
-create policy "Nur eigenes Konto" on aspira.cv
   for all to authenticated
   using (aspira.ist_erlaubt(user_id)) with check (aspira.ist_erlaubt(user_id));
 
@@ -189,7 +170,7 @@ create policy "Nur eigenes Konto" on aspira.application_verlauf -- 004
 
 -- Nur lesen/schreiben/löschen – kein truncate (würde RLS umgehen).
 grant select, insert, update, delete
-  on aspira.applications, aspira.cv, aspira.agentur_termine, aspira.agentur_aufgaben,
+  on aspira.applications, aspira.agentur_termine, aspira.agentur_aufgaben,
      aspira.application_verlauf -- 004
   to authenticated;
 

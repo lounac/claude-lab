@@ -5,9 +5,7 @@ import { useApplicationsStore } from '../stores/applications'
 import { listenPfad } from '../types/application'
 import type { Application } from '../types/application'
 import StatusChip from '../components/applications/StatusChip.vue'
-import StaerkenAnalyse from '../components/applications/StaerkenAnalyse.vue'
 import VerlaufSection from '../components/applications/VerlaufSection.vue'
-import { analyseAktiv } from '../lib/analyse'
 import { datumMitAbstand } from '../lib/datum'
 
 const route = useRoute()
@@ -23,13 +21,6 @@ const zurueckPfad = computed(() => (bewerbung.value ? listenPfad(bewerbung.value
 
 const loeschDialog = ref(false)
 const loescht = ref(false)
-
-// Neue KI-Analysen nur, wenn sie eingeschaltet ist (VITE_ANALYSE_AKTIV=true) UND ein
-// Backend erreichbar ist: lokal (Entwicklung) oder mit VITE_API_URL (gehostetes Backend).
-// Gespeicherte Ergebnisse bleiben auch bei pausierter Analyse sichtbar.
-const kiAktiv =
-  analyseAktiv(import.meta.env.VITE_ANALYSE_AKTIV) &&
-  (import.meta.env.DEV || !!import.meta.env.VITE_API_URL)
 
 onMounted(async () => {
   bewerbung.value = await store.getById(id)
@@ -166,11 +157,6 @@ async function loeschenBestaetigt() {
             </v-expansion-panel-text>
           </v-expansion-panel>
         </v-expansion-panels>
-
-        <!-- KI-Stärken-Analyse: starten nur wenn aktiv; Gespeichertes immer sichtbar -->
-        <div v-if="kiAktiv || bewerbung.last_analysis || bewerbung.gaps" class="mt-4">
-          <StaerkenAnalyse :application="bewerbung" :aktiv="kiAktiv" />
-        </div>
       </v-card-text>
 
       <v-card-actions>

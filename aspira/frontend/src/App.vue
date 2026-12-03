@@ -70,12 +70,6 @@ async function abmelden() {
       <template v-if="auth.user">
         <!-- Ab Tablet/Desktop: einzelne Icons -->
         <v-btn
-          icon="mdi-file-account-outline"
-          title="Mein CV"
-          to="/cv"
-          class="d-none d-sm-inline-flex"
-        />
-        <v-btn
           icon="mdi-information-outline"
           title="Über Aspira"
           to="/ueber"
@@ -95,7 +89,6 @@ async function abmelden() {
             <v-btn icon="mdi-dots-vertical" title="Mehr" class="d-sm-none" v-bind="props" />
           </template>
           <v-list density="comfortable">
-            <v-list-item to="/cv" prepend-icon="mdi-file-account-outline" title="Mein CV" />
             <v-list-item to="/ueber" prepend-icon="mdi-information-outline" title="Über Aspira" />
             <v-list-item prepend-icon="mdi-logout" title="Abmelden" @click="abmelden" />
           </v-list>

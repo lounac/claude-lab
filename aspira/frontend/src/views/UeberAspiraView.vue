@@ -8,16 +8,6 @@ const funktionen = [
     text: 'Alle Stellen mit Status-Pipeline und Wunschfirmen an einem Ort.',
   },
   {
-    icon: 'mdi-lightbulb-on-outline',
-    titel: 'KI-Stärken-Analyse',
-    text: 'Dein Lebenslauf wird gegen eine konkrete Stelle abgeglichen – Stärken, Lücken, Talking-Points.',
-  },
-  {
-    icon: 'mdi-file-account-outline',
-    titel: 'Dein CV, überall dabei',
-    text: 'Der Lebenslauf-Text liegt sicher in deinem Konto und ist auf jedem Gerät verfügbar.',
-  },
-  {
     icon: 'mdi-trending-up',
     titel: 'Wächst mit dir',
     text: 'Vom Arbeitsagentur-Fahrplan bis zu Coaching-Ideen – Aspira begleitet den ganzen Weg.',

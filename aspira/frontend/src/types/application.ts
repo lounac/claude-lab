@@ -56,14 +56,11 @@ export interface Application {
   contact_person: string | null // Ansprechpartner:in / Kontakt (optional)
   application_date: string | null // Bewerbungsdatum als Text 'JJJJ-MM-TT' (optional)
   job_url: string | null // Link zur Stellenanzeige (optional)
-  job_description: string | null // Stellenbeschreibung/Anforderungen (für die KI-Analyse)
-  cover_letter: string | null // das tatsächlich verschickte Anschreiben (nur Ablage, keine KI)
+  job_description: string | null // Stellenbeschreibung/Anforderungen (Anzeigentext)
+  cover_letter: string | null // das tatsächlich verschickte Anschreiben (nur Ablage)
   notes: string | null // freie Notizen (optional)
   next_deadline: string | null // nächster Termin als Text 'JJJJ-MM-TT' (optional, z.B. Frist oder Gesprächstermin)
   interview_chance: number | null // Selbsteinschätzung: Chance auf Einladung zum Erstgespräch, 0-100 (optional)
-  last_analysis: string | null // zuletzt gespeicherte KI-Stärken-Analyse
-  analyzed_at: string | null // wann zuletzt analysiert (ISO-Zeit)
-  gaps: string | null // "Was mir noch fehlt für die Stelle" (aus der Analyse)
   created_at: string // automatisch: wann angelegt
   updated_at: string // automatisch: wann zuletzt geändert
 }
