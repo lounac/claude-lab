@@ -8,6 +8,68 @@
     <meta name="theme-color" content="#F39200" />
     <meta name="description" content="Aspira – dein Begleiter für Bewerbung und Karriere." />
     <title>Aspira</title>
+    <script>
+      // Selbstheilung nach Updates: Kann die App ihre eigenen Dateien (/assets/…) nicht
+      // laden – z. B. weil der Service Worker noch eine alte Startseite ausliefert, deren
+      // Dateien es nicht mehr gibt –, bliebe die Seite weiß. Dann Service Worker und
+      // Zwischenspeicher entfernen und einmal neu laden.
+      // Bewusst schlichtes JavaScript (läuft vor allem anderen, auch in älteren Browsern).
+      ;(function () {
+        var SCHLUESSEL = 'aspira_selbstheilung'
+
+        function heilen() {
+          // Offline würde das Aufräumen die Offline-Kopie zerstören → dann nichts tun.
+          if (!navigator.onLine) return
+          try {
+            // Nur einmal pro Sitzung, damit keine Endlosschleife entsteht.
+            if (sessionStorage.getItem(SCHLUESSEL)) return
+            sessionStorage.setItem(SCHLUESSEL, '1')
+          } catch (e) {
+            return
+          }
+          var aufgaben = []
+          if ('serviceWorker' in navigator) {
+            aufgaben.push(
+              navigator.serviceWorker.getRegistrations().then(function (registrierungen) {
+                return Promise.all(
+                  registrierungen.map(function (r) {
+                    return r.unregister()
+                  }),
+                )
+              }),
+            )
+          }
+          if (window.caches) {
+            aufgaben.push(
+              caches.keys().then(function (namen) {
+                return Promise.all(
+                  namen.map(function (name) {
+                    return caches.delete(name)
+                  }),
+                )
+              }),
+            )
+          }
+          Promise.all(aufgaben)
+            .catch(function () {})
+            .then(function () {
+              location.reload()
+            })
+        }
+
+        // Ladefehler von Skript- und Style-Dateien steigen nicht auf → im Capture-Modus abfangen.
+        window.addEventListener(
+          'error',
+          function (ereignis) {
+            var el = ereignis.target
+            if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return
+            var adresse = el.src || el.href || ''
+            if (adresse.indexOf('/assets/') !== -1) heilen()
+          },
+          true,
+        )
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

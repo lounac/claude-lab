@@ -36,3 +36,11 @@ await useAuthStore().init()
 
 app.use(router)
 app.mount('#app')
+
+// App läuft → Merker der Selbstheilung (index.html) zurücksetzen, damit sie bei einem
+// späteren Update in derselben Sitzung wieder greifen kann.
+try {
+  sessionStorage.removeItem('aspira_selbstheilung')
+} catch {
+  // sessionStorage nicht verfügbar – nichts zu tun.
+}

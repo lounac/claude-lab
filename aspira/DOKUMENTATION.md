@@ -69,6 +69,11 @@ aspira/
 
 ## 5. Frontend im Detail
 
+- **`index.html` – Selbstheilung nach Updates:** Ein kleines Skript im `<head>` beobachtet, ob die App ihre
+  eigenen Dateien (`/assets/…`) laden kann. Liefert der Service Worker noch eine alte Startseite aus, deren
+  Dateien es nicht mehr gibt, entfernt es Service Worker und Zwischenspeicher und lädt einmal neu (nur online,
+  höchstens einmal pro Sitzung). Ohne das bliebe die Seite weiß. `main.ts` setzt den Merker nach dem Start
+  zurück. Passend dazu leitet `vercel.json` fehlende Dateien unter `/assets/` nicht mehr auf `index.html` um.
 - **`main.ts`** – richtet Pinia, Vuetify (mit Marken-Orange `#F39200` als `primary`) und den Router ein und
   lädt **vor** dem ersten Routen-Guard die Session (`useAuthStore().init()`).
 - **`App.vue`** – durchgehende App-Bar: links Bereichswechsel `Stellen | Agentur`, mittig „Aspira", rechts
